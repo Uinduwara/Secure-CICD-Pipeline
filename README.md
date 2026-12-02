@@ -41,3 +41,58 @@ Under development.
 ## Project Category
 
 Cybersecurity | DevSecOps | CI/CD Security | Security Automation
+
+## Demonstration Application
+
+This project uses [KillerPh v1.0.0](https://github.com/Uinduwara/KillerPH/tree/v1.0.0), a Python-based phishing email analysis tool, as the demonstration application for implementing a secure CI/CD pipeline.
+
+The application is integrated into this independent repository without modifying the original KillerPh repository. The original MIT License and copyright notice are preserved.
+
+## Local Baseline Testing
+
+Before implementing the automated CI/CD pipeline, the existing application was validated locally using Python's `unittest` framework on Windows 11.
+
+| Metric | Result |
+|---|---|
+| Total tests | 34 |
+| Passed tests | 34 |
+| Failed tests | 0 |
+| Test pass rate | 100% |
+| Execution time | 0.021 seconds |
+| Overall result | Passed |
+
+### Post-Upgrade Environment Verification
+
+The development environment was updated and the automated test suite was executed again to verify compatibility.
+
+| Component | Verified Version |
+|---|---|
+| Operating System | Windows 11 |
+| Python | 3.14.10 |
+| Git | 2.56.1.windows.1 |
+| Tests Passed | 34/34 |
+| Tests Failed | 0 |
+| Execution Time | 0.022 seconds |
+| Overall Result | Passed |
+
+All existing automated tests passed after the environment upgrade.
+
+![Post-Upgrade Automated Testing](screenshots/03-post-python-upgrade-tests.png)
+### Test Execution
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+### Evidence
+
+![Local Baseline Automated Testing](screenshots/02-local-baseline-tests.png)
+
+### Security Considerations
+
+- Synthetic sample emails use reserved example domains.
+- A preliminary keyword-based sensitive data review was performed.
+- The original software license is preserved.
+- Automated secret detection and static application security testing are planned for subsequent pipeline implementation.
+
+Passing functional tests does not guarantee that the application is free from security vulnerabilities.

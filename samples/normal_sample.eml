@@ -1,0 +1,11 @@
+From: colleague@example.com
+To: employee@example.com
+Subject: Team Meeting
+Authentication-Results: mx.example.com; spf=pass; dkim=pass; dmarc=pass
+Content-Type: text/plain; charset=UTF-8
+
+Hello,
+
+Our team meeting is scheduled for Monday.
+
+Thank you.
