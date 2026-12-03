@@ -96,3 +96,40 @@ python -m unittest discover -s tests -v
 - Automated secret detection and static application security testing are planned for subsequent pipeline implementation.
 
 Passing functional tests does not guarantee that the application is free from security vulnerabilities.
+
+## Continuous Integration (CI)
+
+GitHub Actions was configured to automatically execute Python unit tests on pushes to the main branch, pull requests targeting the main branch, and manual workflow dispatches.
+
+### Initial CI Execution Results
+
+| Metric | Result |
+|---|---|
+| Workflow | Continuous Integration |
+| Workflow Run | #1 |
+| Runner | GitHub-hosted Ubuntu |
+| Python Configuration | 3.14 |
+| Commit | 224b55e |
+| Total Tests | 34 |
+| Passed Tests | 34 |
+| Failed Tests | 0 |
+| Test Execution Time | 0.007 seconds |
+| Total Workflow Duration | 19 seconds |
+| Overall Status | Passed |
+
+### Security Controls
+
+- Read-only repository permissions.
+- Disabled persistent checkout credentials.
+- Job execution timeout of 10 minutes.
+- Automated functional regression testing.
+
+### Evidence
+
+![CI Workflow Configuration](screenshots/05-ci-workflow-configuration.png)
+
+![Successful CI Execution](screenshots/06-first-successful-ci-execution.png)
+
+![Cloud Runner Unit Test Results](screenshots/07-cloud-runner-unit-test-results.png)
+
+The initial CI workflow successfully executed all existing automated tests. Dedicated security scanning and additional pipeline hardening will be implemented in subsequent phases.
