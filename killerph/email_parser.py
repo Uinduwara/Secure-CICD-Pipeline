@@ -1,5 +1,5 @@
 from email import policy
-from email.parser import Parser, BytesParser
+from email.parser import BytesParser, Parser
 
 
 def extract_email_data(message) -> dict:

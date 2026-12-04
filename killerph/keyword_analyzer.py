@@ -1,6 +1,5 @@
 import re
 
-
 PHISHING_KEYWORDS = [
     "urgent action required",
     "verify your account",

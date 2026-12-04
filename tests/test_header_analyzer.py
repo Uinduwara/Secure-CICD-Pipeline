@@ -1,9 +1,9 @@
 import unittest
 
 from killerph.header_analyzer import (
-    extract_domain,
+    analyze_authentication,
     analyze_sender,
-    analyze_authentication
+    extract_domain,
 )
 
 

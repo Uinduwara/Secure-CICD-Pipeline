@@ -1,8 +1,9 @@
 from pathlib import Path
-from killerph.email_parser import parse_eml, parse_email
+
 from killerph.detector import analyze_email
-from killerph.risk_scorer import calculate_risk
+from killerph.email_parser import parse_email, parse_eml
 from killerph.report import show_report
+from killerph.risk_scorer import calculate_risk
 
 GREEN = "\033[92m"
 CYAN = "\033[96m"

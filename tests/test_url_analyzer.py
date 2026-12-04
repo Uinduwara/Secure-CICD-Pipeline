@@ -1,6 +1,6 @@
 import unittest
 
-from killerph.url_analyzer import extract_urls, analyze_url
+from killerph.url_analyzer import analyze_url, extract_urls
 
 
 class TestURLAnalyzer(unittest.TestCase):

@@ -1,7 +1,6 @@
-from killerph.url_analyzer import extract_urls, analyze_url
-from killerph.header_analyzer import analyze_sender
-from killerph.header_analyzer import analyze_authentication
+from killerph.header_analyzer import analyze_authentication, analyze_sender
 from killerph.keyword_analyzer import analyze_keywords
+from killerph.url_analyzer import analyze_url, extract_urls
 
 
 def analyze_email(email_data: dict) -> dict:

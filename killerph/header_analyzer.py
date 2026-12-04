@@ -2,7 +2,6 @@ import re
 from email.utils import parseaddr
 
 
-
 def extract_domain(address: str) -> str:
     email_address = parseaddr(address)[1]
 
@@ -23,11 +22,10 @@ def analyze_sender(email_data: dict) -> list[str]:
         email_data.get("reply_to", "")
     )
 
-    if sender_domain and reply_domain:
-        if sender_domain != reply_domain:
-            findings.append(
-                "Sender and Reply-To domain mismatch"
-            )
+    if sender_domain and reply_domain and sender_domain != reply_domain:
+        findings.append(
+            "Sender and Reply-To domain mismatch"
+        )
 
     return findings
 
