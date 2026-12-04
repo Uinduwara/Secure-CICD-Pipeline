@@ -1,0 +1,11 @@
+
+# Bandit SAST configuration
+
+exclude_dirs:
+  - .venv
+  - tests
+  - .git
+  - __pycache__
+
+tests: []
+skips: []

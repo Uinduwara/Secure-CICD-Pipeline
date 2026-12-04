@@ -60,3 +60,29 @@ jobs:
 
       - name: Run Ruff code quality scan
         run: python -m ruff check killerph/ tests/ --config ruff.toml
+
+
+  security-scan:
+    name: Bandit Security Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+
+      - name: Install development dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Verify Bandit version
+        run: python -m bandit --version
+
+      - name: Run Bandit security scan
+        run: python -m bandit -r killerph/ -c bandit.yaml
