@@ -117,6 +117,65 @@ GitHub Actions was configured to automatically execute Python unit tests on push
 | Total Workflow Duration | 19 seconds |
 | Overall Status | Passed |
 
+## Automated Code Quality Scanning — Ruff
+
+Ruff is integrated into the GitHub Actions CI pipeline to automatically detect code quality issues, potential bugs, import organisation issues and unnecessary code complexity.
+
+### Configuration
+
+- Ruff version: `0.17.6`
+- Python target version: `3.14`
+- Configuration file: `ruff.toml`
+- Dependency management: `requirements-dev.txt`
+- Scan scope: `killerph/` and `tests/`
+- Automatic fixes disabled during CI execution.
+
+### Remediation Results
+
+| Metric | Result |
+|---|---|
+| Initial lint findings | 11 |
+| Automatically resolved findings | 10 |
+| Manually resolved findings | 1 |
+| Remaining lint findings | 0 |
+| Local regression tests | 34/34 passed |
+| Cloud Ruff scan | Passed |
+| Cloud CI jobs | 2/2 passed |
+| Total workflow duration | 22 seconds |
+
+The initial findings consisted of import organisation issues and an unnecessary nested conditional statement. All identified findings were remediated, with no regressions detected by the existing unit tests.
+
+An explicit project-level Ruff configuration and pinned dependency version were introduced to provide consistent local and cloud scanning.
+
+### Local Execution
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m ruff check killerph/ tests/ --config ruff.toml
+```
+
+### Evidence
+
+**Initial Ruff Scan**
+
+![Initial Ruff Scan](screenshots/08-ruff-initial-code-quality-scan.png)
+
+**Post-Remediation Scan**
+
+![Post-Remediation Scan](screenshots/09-ruff-post-remediation-scan.png)
+
+**Successful CI Integration**
+
+![Successful CI Integration](screenshots/10-ci-ruff-integration-success.png)
+
+**Cloud Ruff Scan Results**
+
+![Cloud Ruff Scan Results](screenshots/11-cloud-ruff-scan-results.png)
+
+### Limitations
+
+Ruff provides static code quality analysis under the configured rules. A successful scan does not guarantee that the application is free from security vulnerabilities. Dedicated security scanning will be implemented using Bandit and Gitleaks.
+
 ### Security Controls
 
 - Read-only repository permissions.
