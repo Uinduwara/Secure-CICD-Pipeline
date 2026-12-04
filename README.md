@@ -121,6 +121,67 @@ GitHub Actions was configured to automatically execute Python unit tests on push
 
 Ruff is integrated into the GitHub Actions CI pipeline to automatically detect code quality issues, potential bugs, import organisation issues and unnecessary code complexity.
 
+## Automated Security Scanning — Bandit SAST
+
+Bandit is integrated into the GitHub Actions CI pipeline to identify potential security weaknesses in Python source code through Static Application Security Testing (SAST).
+
+### Configuration
+
+- Bandit version: `1.9.4`
+- Python version: `3.14.10` during verified execution
+- Configuration file: `bandit.yaml`
+- Dependency management: `requirements-dev.txt`
+- Scan scope: `killerph/`
+- No security checks explicitly disabled.
+
+### Security Scan Results
+
+| Metric | Local Scan | Cloud Scan |
+|---|---:|---:|
+| Lines of code scanned | 402 | 402 |
+| High severity findings | 0 | 0 |
+| Medium severity findings | 0 | 0 |
+| Low severity findings | 0 | 0 |
+| Suppressed lines | 0 | 0 |
+| Skipped files | 0 | 0 |
+| Scan result | Passed | Passed |
+
+### CI Execution Results
+
+| Automated Job | Status | Duration |
+|---|---|---:|
+| Python Unit Tests | Passed | 8s |
+| Ruff Code Quality Scan | Passed | 11s |
+| Bandit Security Scan | Passed | 13s |
+| Overall CI Workflow | Passed | 16s |
+
+The local and cloud security scan results were consistent. No security findings were identified within the scanned application source code, and no remediation was required.
+
+### Local Execution
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m bandit -r killerph/ -c bandit.yaml
+```
+
+### Evidence
+
+**Initial Bandit Security Scan**
+
+![Initial Bandit Security Scan](screenshots/12-bandit-initial-security-scan.png)
+
+**Successful Bandit CI Integration**
+
+![Successful Bandit CI Integration](screenshots/13-ci-bandit-integration-success.png)
+
+**Cloud Bandit Security Scan Results**
+
+![Cloud Bandit Security Scan Results](screenshots/14-cloud-bandit-scan-results.png)
+
+### Limitations
+
+Bandit performs static security analysis using supported Python security checks. Zero findings do not guarantee that the application is free from vulnerabilities. Dependency vulnerabilities, runtime behaviour and secrets require additional security assessment.
+
 ### Configuration
 
 - Ruff version: `0.17.6`
