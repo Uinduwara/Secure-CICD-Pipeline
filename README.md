@@ -178,6 +178,90 @@ python -m bandit -r killerph/ -c bandit.yaml
 
 ![Cloud Bandit Security Scan Results](screenshots/14-cloud-bandit-scan-results.png)
 
+## Secret Scanning with Gitleaks
+
+Gitleaks is integrated into the CI pipeline to automatically detect potentially exposed credentials, API keys, access tokens, private keys, and other sensitive secrets within Git history.
+
+### Tool Configuration
+
+| Component | Configuration |
+|---|---|
+| Tool | Gitleaks |
+| Version | 8.30.1 |
+| Configuration File | `.gitleaks.toml` |
+| Detection Rules | Built-in default rules |
+| CI Environment | Ubuntu GitHub-hosted runner |
+| Git Checkout | Full history (`fetch-depth: 0`) |
+| Secret Redaction | Enabled |
+| Job Timeout | 10 minutes |
+
+### Local Secret Scanning
+
+Git history scan:
+
+```bash
+gitleaks git . --config .gitleaks.toml --log-opts="--all" --redact --verbose
+```
+
+Application directory scan:
+
+```bash
+gitleaks dir killerph/ --redact --verbose
+```
+
+Additional directory scans were performed against `tests/`, `samples/`, and `.github/`. No leaks were reported.
+
+### Scan Results
+
+| Metric | Local Git History | GitHub Actions |
+|---|---|---|
+| Gitleaks Version | 8.30.1 | 8.30.1 |
+| Commits Scanned | 9 | 10 |
+| Data Scanned | 39.55 KB | 40.40 KB |
+| Scan Duration | 440 ms | 130 ms |
+| Detected Secrets | 0 | 0 |
+| Status | Passed | Passed |
+
+### CI Pipeline Integration
+
+Gitleaks runs as an independent job alongside Python unit tests, Ruff code quality scanning, and Bandit static security analysis.
+
+The secret scanning job is triggered by pushes to the main branch, pull requests targeting the main branch, and manual workflow execution.
+
+A detected secret causes the Gitleaks job to fail.
+
+### Cloud Execution Results
+
+| CI Job | Status | Duration |
+|---|---|---|
+| Python Unit Tests | Passed | 4 seconds |
+| Ruff Code Quality Scan | Passed | 11 seconds |
+| Bandit Security Scan | Passed | 10 seconds |
+| Gitleaks Secret Scan | Passed | 9 seconds |
+
+- Workflow Run: #8
+- Commit: `0a9b09b`
+- Total Workflow Duration: 14 seconds
+- Overall Status: Success
+
+### Evidence
+
+- [Initial Git History Scan](screenshots/15-gitleaks-initial-git-history-scan.png)
+- [Application Directory Scan](screenshots/16-gitleaks-working-directory-scan.png)
+- [Configuration Validation](screenshots/17-gitleaks-configuration-validation.png)
+- [Successful Gitleaks CI Integration](screenshots/18-ci-gitleaks-integration-success.png)
+- [Cloud Gitleaks Scan Results](screenshots/19-cloud-gitleaks-scan-results.png)
+
+### Security Limitations
+
+- Zero detected secrets does not guarantee that the repository is completely free of sensitive information.
+- Detection depends on the configured rules and supported credential patterns.
+- Gitleaks does not perform OCR-based sensitive information detection within screenshots.
+- CI secret scanning does not automatically revoke or remove exposed credentials.
+- Secret detection failure simulation and enforced merge protection remain pending.
+- Binary checksum verification and GitHub Actions commit SHA pinning are planned for the pipeline hardening phase.
+
+
 ### Limitations
 
 Bandit performs static security analysis using supported Python security checks. Zero findings do not guarantee that the application is free from vulnerabilities. Dependency vulnerabilities, runtime behaviour and secrets require additional security assessment.
