@@ -1,0 +1,4 @@
+title = "Secure CI/CD Pipeline - Gitleaks Configuration"
+
+[extend]
+useDefault = true
