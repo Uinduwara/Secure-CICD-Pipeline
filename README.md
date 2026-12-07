@@ -117,9 +117,81 @@ GitHub Actions was configured to automatically execute Python unit tests on push
 | Total Workflow Duration | 19 seconds |
 | Overall Status | Passed |
 
+### Security Controls
+
+- Read-only repository permissions.
+- Disabled persistent checkout credentials.
+- Job execution timeout of 10 minutes.
+- Automated functional regression testing.
+
+### Evidence
+
+![CI Workflow Configuration](screenshots/05-ci-workflow-configuration.png)
+
+![Successful CI Execution](screenshots/06-first-successful-ci-execution.png)
+
+![Cloud Runner Unit Test Results](screenshots/07-cloud-runner-unit-test-results.png)
+
+The initial CI workflow successfully executed all existing automated tests. Dedicated security scanning and additional pipeline hardening will be implemented in subsequent phases.
+
 ## Automated Code Quality Scanning — Ruff
 
 Ruff is integrated into the GitHub Actions CI pipeline to automatically detect code quality issues, potential bugs, import organisation issues and unnecessary code complexity.
+
+### Configuration
+
+- Ruff version: `0.17.6`
+- Python target version: `3.14`
+- Configuration file: `ruff.toml`
+- Dependency management: `requirements-dev.txt`
+- Scan scope: `killerph/` and `tests/`
+- Automatic fixes disabled during CI execution.
+
+### Remediation Results
+
+| Metric | Result |
+|---|---|
+| Initial lint findings | 11 |
+| Automatically resolved findings | 10 |
+| Manually resolved findings | 1 |
+| Remaining lint findings | 0 |
+| Local regression tests | 34/34 passed |
+| Cloud Ruff scan | Passed |
+| Cloud CI jobs | 2/2 passed |
+| Total workflow duration | 22 seconds |
+
+The initial findings consisted of import organisation issues and an unnecessary nested conditional statement. All identified findings were remediated, with no regressions detected by the existing unit tests.
+
+An explicit project-level Ruff configuration and pinned dependency version were introduced to provide consistent local and cloud scanning.
+
+### Local Execution
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m ruff check killerph/ tests/ --config ruff.toml
+```
+
+### Evidence
+
+**Initial Ruff Scan**
+
+![Initial Ruff Scan](screenshots/08-ruff-initial-code-quality-scan.png)
+
+**Post-Remediation Scan**
+
+![Post-Remediation Scan](screenshots/09-ruff-post-remediation-scan.png)
+
+**Successful CI Integration**
+
+![Successful CI Integration](screenshots/10-ci-ruff-integration-success.png)
+
+**Cloud Ruff Scan Results**
+
+![Cloud Ruff Scan Results](screenshots/11-cloud-ruff-scan-results.png)
+
+### Limitations
+
+Ruff provides static code quality analysis under the configured rules. A successful scan does not guarantee that the application is free from security vulnerabilities. Dedicated security scanning will be implemented using Bandit and Gitleaks.
 
 ## Automated Security Scanning — Bandit SAST
 
@@ -177,6 +249,10 @@ python -m bandit -r killerph/ -c bandit.yaml
 **Cloud Bandit Security Scan Results**
 
 ![Cloud Bandit Security Scan Results](screenshots/14-cloud-bandit-scan-results.png)
+
+### Limitations
+
+Bandit performs static security analysis using supported Python security checks. Zero findings do not guarantee that the application is free from vulnerabilities. Dependency vulnerabilities, runtime behaviour and secrets require additional security assessment.
 
 ## Secret Scanning with Gitleaks
 
@@ -258,82 +334,127 @@ A detected secret causes the Gitleaks job to fail.
 - Detection depends on the configured rules and supported credential patterns.
 - Gitleaks does not perform OCR-based sensitive information detection within screenshots.
 - CI secret scanning does not automatically revoke or remove exposed credentials.
-- Secret detection failure simulation and enforced merge protection remain pending.
+- Controlled secret detection failure simulation, recovery validation and mandatory merge protection have been successfully verified.
 - Binary checksum verification and GitHub Actions commit SHA pinning are planned for the pipeline hardening phase.
 
+## Security Failure Simulation and Recovery
 
-### Limitations
+Controlled failure simulations were performed using isolated branches and pull requests to validate the detection and recovery capabilities of the CI pipeline.
 
-Bandit performs static security analysis using supported Python security checks. Zero findings do not guarantee that the application is free from vulnerabilities. Dependency vulnerabilities, runtime behaviour and secrets require additional security assessment.
+No intentional failure simulation was merged into the main branch.
 
-### Configuration
+### Validation Results
 
-- Ruff version: `0.17.6`
-- Python target version: `3.14`
-- Configuration file: `ruff.toml`
-- Dependency management: `requirements-dev.txt`
-- Scan scope: `killerph/` and `tests/`
-- Automatic fixes disabled during CI execution.
+| Security Control | Simulated Issue | Failure Run | Recovery Run | Result |
+|---|---|---|---|---|
+| Python Unit Tests | Intentional assertion failure | #10 | #11 | Verified |
+| Ruff | F401 unused import | #12 | #13 | Verified |
+| Bandit | B105 hardcoded password | #14 | #15 | Verified |
+| Gitleaks | Synthetic GitHub token | #16 | #17 | Verified |
 
-### Remediation Results
+### Unit Test Failure Simulation
 
-| Metric | Result |
-|---|---|
-| Initial lint findings | 11 |
-| Automatically resolved findings | 10 |
-| Manually resolved findings | 1 |
-| Remaining lint findings | 0 |
-| Local regression tests | 34/34 passed |
-| Cloud Ruff scan | Passed |
-| Cloud CI jobs | 2/2 passed |
-| Total workflow duration | 22 seconds |
+- An intentional failing test was introduced.
+- The CI pipeline detected the assertion failure.
+- The temporary test was removed.
+- All 34 baseline tests passed after recovery.
 
-The initial findings consisted of import organisation issues and an unnecessary nested conditional statement. All identified findings were remediated, with no regressions detected by the existing unit tests.
+### Ruff Failure Simulation
 
-An explicit project-level Ruff configuration and pinned dependency version were introduced to provide consistent local and cloud scanning.
+- An unused import was introduced.
+- Ruff detected the F401 violation.
+- The temporary simulation file was removed.
+- Code quality checks passed after recovery.
 
-### Local Execution
+### Bandit Failure Simulation
 
-```bash
-python -m pip install -r requirements-dev.txt
-python -m ruff check killerph/ tests/ --config ruff.toml
-```
+- A synthetic hardcoded password was introduced.
+- Bandit detected a B105 finding with Low severity and Medium confidence.
+- The security scan failed with exit code 1.
+- After remediation, 402 lines of code were scanned with zero findings.
 
-### Evidence
+### Gitleaks Failure Simulation
 
-**Initial Ruff Scan**
+- A synthetic GitHub token was used for controlled testing.
+- Local directory and staged-change scans detected the synthetic credential.
+- The cloud Git history scan detected the github-pat pattern.
+- The affected simulation branch references were removed from the active scanning scope.
+- Local and cloud recovery scans reported zero detected leaks.
+- Recovery workflow #17 successfully completed all four CI jobs.
 
-![Initial Ruff Scan](screenshots/08-ruff-initial-code-quality-scan.png)
-
-**Post-Remediation Scan**
-
-![Post-Remediation Scan](screenshots/09-ruff-post-remediation-scan.png)
-
-**Successful CI Integration**
-
-![Successful CI Integration](screenshots/10-ci-ruff-integration-success.png)
-
-**Cloud Ruff Scan Results**
-
-![Cloud Ruff Scan Results](screenshots/11-cloud-ruff-scan-results.png)
-
-### Limitations
-
-Ruff provides static code quality analysis under the configured rules. A successful scan does not guarantee that the application is free from security vulnerabilities. Dedicated security scanning will be implemented using Bandit and Gitleaks.
-
-### Security Controls
-
-- Read-only repository permissions.
-- Disabled persistent checkout credentials.
-- Job execution timeout of 10 minutes.
-- Automated functional regression testing.
+No real credentials were intentionally used during the simulation.
 
 ### Evidence
 
-![CI Workflow Configuration](screenshots/05-ci-workflow-configuration.png)
+- [20 - Local Unit Test Failure](screenshots/20-local-unit-test-failure-simulation.png)
+- [21 - CI Unit Test Failure](screenshots/21-ci-unit-test-failure-simulation.png)
+- [22 - Cloud Unit Test Failure Details](screenshots/22-cloud-unit-test-failure-details.png)
+- [23 - CI Unit Test Recovery](screenshots/23-ci-unit-test-recovery-success.png)
+- [24 - Cloud Unit Test Recovery Results](screenshots/24-cloud-unit-test-recovery-results.png)
+- [25 - Local Ruff Failure](screenshots/25-local-ruff-failure-simulation.png)
+- [26 - CI Ruff Failure](screenshots/26-ci-ruff-failure-simulation.png)
+- [27 - Cloud Ruff Failure Details](screenshots/27-cloud-ruff-failure-details.png)
+- [28 - CI Ruff Recovery](screenshots/28-ci-ruff-recovery-success.png)
+- [29 - Cloud Ruff Recovery Results](screenshots/29-cloud-ruff-recovery-results.png)
+- [30 - Local Bandit Failure](screenshots/30-local-bandit-failure-simulation.png)
+- [31 - CI Bandit Failure](screenshots/31-ci-bandit-failure-simulation.png)
+- [32 - Cloud Bandit Failure Details](screenshots/32-cloud-bandit-failure-details.png)
+- [33 - CI Bandit Recovery](screenshots/33-ci-bandit-recovery-success.png)
+- [34 - Cloud Bandit Recovery Results](screenshots/34-cloud-bandit-recovery-results.png)
+- [35 - Local Gitleaks Failure](screenshots/35-local-gitleaks-failure-simulation.png)
+- [36 - CI Gitleaks Failure](screenshots/36-ci-gitleaks-failure-simulation.png)
+- [37 - Cloud Gitleaks Failure Details](screenshots/37-cloud-gitleaks-failure-details.png)
+- [38 - CI Gitleaks Recovery](screenshots/38-ci-gitleaks-recovery-success.png)
+- [39 - Cloud Gitleaks Recovery Results](screenshots/39-cloud-gitleaks-recovery-results.png)
 
-![Successful CI Execution](screenshots/06-first-successful-ci-execution.png)
+## Mandatory CI Security Gate Enforcement
 
-![Cloud Runner Unit Test Results](screenshots/07-cloud-runner-unit-test-results.png)
+An active GitHub repository ruleset named Main Branch Security Protection was configured to enforce mandatory CI validation before merging changes into the default branch.
 
-The initial CI workflow successfully executed all existing automated tests. Dedicated security scanning and additional pipeline hardening will be implemented in subsequent phases.
+### Required Status Checks
+
+- Python Unit Tests
+- Ruff Code Quality Scan
+- Bandit Security Scan
+- Gitleaks Secret Scan
+
+### Branch Protection Controls
+
+- Pull requests required before merging.
+- All four CI status checks required to pass.
+- Force pushes blocked.
+- Branch deletion restricted.
+- No bypass actors configured.
+
+### Enforcement Verification
+
+| Verification | Failure Run #18 | Recovery Run #19 |
+|---|---|---|
+| Python Unit Tests | Passed | Passed |
+| Ruff Code Quality Scan | Failed | Passed |
+| Bandit Security Scan | Passed | Passed |
+| Gitleaks Secret Scan | Passed | Passed |
+| Required Checks | 3/4 | 4/4 |
+| Merge Eligibility | Blocked | Eligible |
+| Overall CI Status | Failure | Success |
+
+The controlled Ruff violation demonstrated that a failed required status check prevents merging into the protected main branch.
+
+After removing the intentional violation, all required checks passed and the pull request became eligible for merging.
+
+### Evidence
+
+- [40 - Main Branch Security Ruleset](screenshots/40-main-branch-security-ruleset.png)
+- [41 - Required CI Check Failure](screenshots/41-required-ci-check-failure.png)
+- [42 - Branch Protection Merge Blocked](screenshots/42-branch-protection-merge-blocked.png)
+- [43 - Security Gate Recovery](screenshots/43-security-gate-recovery-success.png)
+- [44 - Branch Protection Merge Eligible](screenshots/44-branch-protection-merge-eligible.png)
+
+### Limitations
+
+- Controlled simulations validate selected detection rules and enforcement behaviour, not complete application security.
+- Zero findings do not guarantee the absence of vulnerabilities or exposed credentials.
+- Gitleaks recovery confirms the scanned reachable Git history is clean under the configured rules.
+- Removal of branch references does not guarantee permanent deletion of historical commits, pull request references or workflow logs.
+- Merge eligibility was verified without merging the simulation pull request.
+- Full GitHub Actions commit SHA pinning and Gitleaks binary integrity verification remain planned for the pipeline hardening phase.
