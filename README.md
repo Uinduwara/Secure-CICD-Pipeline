@@ -5,6 +5,7 @@
 This cybersecurity portfolio project demonstrates the development of a secure CI/CD pipeline using GitHub Actions and automated security testing.
 
 The project uses KillerPh as a demonstration Python application within a separate repository, without modifying the original KillerPh project.
+- [01 - Initial Repository Setup](screenshots/01-initial-repository-setup.png)
 
 ## Objectives
 
@@ -60,6 +61,7 @@ Before implementing the automated CI/CD pipeline, the existing application was v
 | Test pass rate | 100% |
 | Execution time | 0.021 seconds |
 | Overall result | Passed |
+- [04 - Application Integration Completed](screenshots/04-application-integration-completed.png)
 
 ### Post-Upgrade Environment Verification
 
@@ -457,4 +459,121 @@ After removing the intentional violation, all required checks passed and the pul
 - Gitleaks recovery confirms the scanned reachable Git history is clean under the configured rules.
 - Removal of branch references does not guarantee permanent deletion of historical commits, pull request references or workflow logs.
 - Merge eligibility was verified without merging the simulation pull request.
-- Full GitHub Actions commit SHA pinning and Gitleaks binary integrity verification remain planned for the pipeline hardening phase.
+- GitHub Actions commit SHA pinning and Gitleaks archive integrity verification were implemented and validated during Phase 08.
+
+## Pipeline Security Hardening
+
+Phase 08 introduces additional software supply chain security controls to reduce risks associated with mutable GitHub Actions references and unverified external tool downloads.
+
+### GitHub Actions SHA Pinning
+
+All GitHub Actions references were pinned to full 40-character commit SHAs instead of mutable version tags.
+
+| Action | Version | Pinned Commit SHA |
+|---|---|---|
+| actions/checkout | v5 | `fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09` |
+| actions/setup-python | v6 | `ece7cb06caefa5fff74198d8649806c4678c61a1` |
+
+- Total action references: 7
+- SHA-pinned references: 7
+- Unpinned references: 0
+
+### Gitleaks Archive Integrity Verification
+
+The Gitleaks v8.30.1 Linux release archive is verified using a pinned SHA-256 checksum before extraction and installation.
+
+The expected checksum was cross-verified against the official GitHub release API digest and the published checksum file.
+
+**Verified SHA-256:**
+
+`551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb`
+
+### Pipeline Security Controls
+
+- Read-only repository permissions.
+- Checkout credential persistence disabled.
+- Ten-minute timeout configured for each CI job.
+- Full Git history checkout for secret scanning.
+- Full commit SHA pinning for GitHub Actions.
+- Strict Bash error handling using `set -euo pipefail`.
+- SHA-256 verification before archive extraction.
+- Unique temporary directory creation.
+- Automatic temporary file cleanup.
+- Mandatory CI status checks for the protected main branch.
+
+### Local Validation Results
+
+| Validation | Result |
+|---|---|
+| Action SHA pinning | 7/7 references pinned |
+| Official checksum comparison | Passed |
+| Positive archive integrity test | Passed |
+| Negative checksum test | Passed |
+| Static security configuration review | 7/7 passed |
+| Python unit tests | 34/34 passed |
+| Ruff code quality scan | All checks passed |
+| Bandit SAST | Zero findings across 402 lines |
+| Gitleaks Git history scan | No leaks detected |
+| Staged secret scan | Passed |
+
+### Controlled Cloud Integrity Failure Simulation
+
+A controlled failure simulation was performed using the isolated `simulation/checksum-failure` branch.
+
+The expected SHA-256 checksum was temporarily replaced with an intentionally incorrect value while preserving the original Gitleaks release archive.
+
+The hardened workflow detected the checksum mismatch and terminated the installation step with exit code 1.
+
+Consequently:
+
+- Archive extraction and binary installation were prevented.
+- Gitleaks version verification was skipped.
+- Secret scanning was skipped.
+- The required Gitleaks CI check failed.
+- Merging into the protected main branch was blocked.
+
+This demonstrates fail-closed behaviour for the tested archive integrity control.
+
+### Cloud Recovery Validation
+
+The verified official SHA-256 checksum was restored, and the workflow was executed again.
+
+All four required CI checks passed successfully, and the simulation pull request became eligible for merging.
+
+| Verification | Baseline #22 | Failure #23 | Recovery #24 |
+|---|---|---|---|
+| Python Unit Tests | Passed | Passed | Passed |
+| Ruff Code Quality Scan | Passed | Passed | Passed |
+| Bandit Security Scan | Passed | Passed | Passed |
+| Gitleaks Secret Scan | Passed | Failed | Passed |
+| Archive integrity | Verified | Rejected | Verified |
+| Required checks | 4/4 | 3/4 | 4/4 |
+| Merge eligibility | Eligible | Blocked | Eligible |
+| Overall CI status | Success | Failure | Success |
+| Total duration | 15s | 24s | 24s |
+
+### Evidence
+
+- [45 - GitHub Actions SHA Pinning Verification](screenshots/45-github-actions-sha-pinning-verification.png)
+- [46 - Gitleaks Official Checksum Verification](screenshots/46-gitleaks-official-checksum-verification.png)
+- [47 - Gitleaks Archive Integrity Verification](screenshots/47-gitleaks-archive-integrity-verification.png)
+- [48 - Gitleaks Negative Integrity Test](screenshots/48-gitleaks-negative-integrity-test.png)
+- [49 - Pipeline Security Configuration Review](screenshots/49-pipeline-security-configuration-review.png)
+- [50 - Hardened CI Pipeline Success](screenshots/50-hardened-ci-pipeline-success.png)
+- [51 - Cloud Gitleaks Checksum Verification](screenshots/51-cloud-gitleaks-checksum-verification.png)
+- [52 - Cloud Checksum Failure Simulation](screenshots/52-cloud-checksum-failure-simulation.png)
+- [53 - Cloud Checksum Mismatch Details](screenshots/53-cloud-checksum-mismatch-details.png)
+- [54 - Checksum Failure Merge Blocked](screenshots/54-checksum-failure-merge-blocked.png)
+- [55 - Cloud Checksum Recovery Success](screenshots/55-cloud-checksum-recovery-success.png)
+- [56 - Cloud Checksum Recovery Details](screenshots/56-cloud-checksum-recovery-details.png)
+
+### Security Limitations
+
+- SHA pinning reduces mutable-reference risks but does not guarantee vulnerability-free actions.
+- Checksum verification confirms that the downloaded archive matches the expected digest but does not independently establish publisher authenticity.
+- Python package versions are pinned for direct development dependencies, but complete dependency hash verification is outside the current scope.
+- The hosted runner image and Python patch version are not fully pinned.
+- Static configuration checks do not constitute a comprehensive runtime security audit.
+- Controlled simulations validate selected security controls rather than all possible software supply chain attacks.
+- Zero scanner findings do not guarantee the absence of vulnerabilities or exposed credentials.
+- Pinned actions, tool versions and checksums require periodic review and maintenance.
