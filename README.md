@@ -1,53 +1,286 @@
 # Secure CI/CD Pipeline & Automated Security Scanning Using GitHub Actions
 
+![CI Status](https://github.com/Uinduwara/Secure-CICD-Pipeline/actions/workflows/ci.yml/badge.svg?branch=main)
+![Python](https://img.shields.io/badge/Python-3.14-blue)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI-2088FF)
+![Security](https://img.shields.io/badge/Focus-DevSecOps-red)
+![License](https://img.shields.io/badge/License-MIT-green)
+
 ## Project Overview
 
-This cybersecurity portfolio project demonstrates the development of a secure CI/CD pipeline using GitHub Actions and automated security testing.
+This cybersecurity portfolio project demonstrates the design, implementation, hardening and validation of an automated security-focused CI pipeline using GitHub Actions.
 
-The project uses KillerPh as a demonstration Python application within a separate repository, without modifying the original KillerPh project.
-- [01 - Initial Repository Setup](screenshots/01-initial-repository-setup.png)
+The pipeline integrates automated unit testing, code quality analysis, static application security testing (SAST), secret scanning, mandatory merge protection and software supply chain security controls.
+
+KillerPh v1.0.0 is used as a demonstration Python application within an independent repository, without modifying the original KillerPh project.
+
+The implementation focuses on continuous integration and pre-merge security gates. Automated deployment to a production environment is outside the current project scope.
+
+## Key Achievements
+
+| Metric | Verified Result |
+|---|---|
+| Automated unit tests | 34/34 passed |
+| Automated CI jobs | 4 |
+| Mandatory CI status checks | 4 |
+| Controlled failure scenarios | 5 |
+| GitHub Actions SHA pinning | 7/7 references |
+| Gitleaks archive integrity | SHA-256 verified |
+| Bandit baseline findings | 0 |
+| Gitleaks baseline findings | 0 |
+| Mandatory merge protection | Verified |
+| Failure recovery | Verified |
+| Technical evidence screenshots | 56 |
+| Final hardened main CI | Passed — Workflow #26 |
+
+## Pipeline Architecture
+
+The pipeline executes four independent CI jobs to validate functional correctness, code quality, source code security and potential secret exposure.
+
+```mermaid
+flowchart TD
+    A["Developer / Git"] --> B["GitHub Pull Request"]
+    B --> C["GitHub Actions - ci.yml"]
+
+    C --> D["Python Unit Tests"]
+    C --> E["Ruff Code Quality Scan"]
+    C --> F["Bandit SAST Scan"]
+    C --> G["Gitleaks Archive SHA-256 Verification"]
+
+    G -->|Checksum matches| H["Gitleaks Secret Scan"]
+    G -->|Checksum mismatch| I["Gitleaks Job Failed"]
+
+    D --> J{"All Required Checks Passed?"}
+    E --> J
+    F --> J
+    H --> J
+    I --> J
+
+    J -->|No| K["Merge Blocked"]
+    J -->|Yes| L["Merge Eligible"]
+
+    K --> M["Remediation and Retesting"]
+    M --> B
+
+    L --> N["Manual Merge"]
+    N --> O["Protected Main Branch"]
+    O --> P["Post-Merge CI Validation"]
+
+    classDef success fill:#166534,color:#fff,stroke:#15803d
+    classDef failure fill:#991b1b,color:#fff,stroke:#dc2626
+    classDef process fill:#1e40af,color:#fff,stroke:#2563eb
+
+    class C,D,E,F,G,H,P process
+    class I,K failure
+    class L,O success
+```
+
+### Architecture Security Controls
+
+- All seven GitHub Actions references are pinned to full commit SHAs.
+- Repository token permissions are restricted to read-only access.
+- Checkout credential persistence is disabled.
+- Each CI job has a configured ten-minute timeout.
+- The Gitleaks release archive is verified before extraction and installation.
+- GitHub branch protection requires all four CI status checks to pass before merging.
+- Failed checks require remediation and successful revalidation.
+- A successful merge triggers additional CI validation on the main branch.
+
+The workflow supports pull requests targeting main, pushes to main and manual workflow dispatch. The architecture diagram focuses on the pull request and post-merge validation lifecycle.
+
+Passing all required checks establishes merge eligibility, subject to other configured branch protection requirements. Production deployment is outside the current scope.
+
 
 ## Objectives
 
-- Implement an automated CI/CD pipeline.
-- Perform automated Python unit testing.
+- Implement an automated security-focused CI pipeline.
+- Automate functional testing and code quality analysis.
 - Identify potential source code security issues.
-- Detect potential exposed secrets.
-- Enforce code quality standards.
-- Implement security and release quality gates.
+- Detect potentially exposed credentials and secrets.
+- Enforce mandatory security checks before merging.
+- Reduce software supply chain risks through action SHA pinning and artifact integrity verification.
+- Validate security controls through controlled failure and recovery simulations.
+- Maintain reproducible technical documentation and evidence.
 
 ## Technologies and Tools
 
 | Technology | Purpose |
 |---|---|
-| GitHub Actions | CI/CD automation |
+| GitHub Actions | Continuous integration and security automation |
 | YAML | Workflow configuration |
-| Python | Demonstration application |
-| unittest | Automated unit testing |
-| Bandit | Static application security testing |
-| Gitleaks | Secret scanning |
-| Ruff | Code quality analysis |
-| Git and GitHub | Version control |
+| Python 3.14 | Demonstration application |
+| unittest | Automated functional testing |
+| Ruff 0.17.6 | Code quality analysis |
+| Bandit 1.9.4 | Static application security testing |
+| Gitleaks 8.30.1 | Secret scanning |
+| SHA-256 | Downloaded archive integrity verification |
+| GitHub Rulesets | Mandatory merge protection |
+| Git and GitHub | Version control and collaboration |
 
 ## Security Scope
 
-This project focuses on automated security testing and secure software development practices in a controlled demonstration environment.
+This project focuses on automated security testing, secure development practices and software supply chain risk reduction within a controlled demonstration environment.
 
-Automated security scanning does not guarantee that an application is free from vulnerabilities or exposed secrets.
+Automated scanning and successful CI execution do not guarantee that an application is free from vulnerabilities or exposed secrets.
+
+Production deployment, penetration testing, dynamic application security testing and comprehensive dependency vulnerability assessment are outside the current scope.
 
 ## Project Status
 
-Under development.
+- Core pipeline implementation: Completed
+- Security scanning integration: Completed
+- Controlled security validation: Completed
+- Pipeline hardening: Completed
+- Final documentation and release preparation: In progress
 
 ## Project Category
 
-Cybersecurity | DevSecOps | CI/CD Security | Security Automation
+Cybersecurity | DevSecOps | CI/CD Security | Security Automation | Software Supply Chain Security
+
+## Initial Repository Setup
+
+- [01 - Initial Repository Setup](screenshots/01-initial-repository-setup.png)
 
 ## Demonstration Application
 
 This project uses [KillerPh v1.0.0](https://github.com/Uinduwara/KillerPH/tree/v1.0.0), a Python-based phishing email analysis tool, as the demonstration application for implementing a secure CI/CD pipeline.
 
 The application is integrated into this independent repository without modifying the original KillerPh repository. The original MIT License and copyright notice are preserved.
+
+## Quick Start Guide
+
+### Prerequisites
+
+- Git
+- Python 3.14
+- Gitleaks 8.30.1
+- PowerShell (Windows) or Bash (Linux)
+- GitHub account for cloud CI reproduction
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/Uinduwara/Secure-CICD-Pipeline.git
+cd Secure-CICD-Pipeline
+```
+
+### Create a Virtual Environment
+
+Windows (PowerShell):
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Linux (Bash):
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### Install Development Dependencies
+
+```bash
+python -m pip install -r requirements-dev.txt
+```
+
+### Run the Demonstration Application
+
+```bash
+python -m killerph.cli
+```
+
+### Execute Local Security Checks
+
+**Python Unit Tests**
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+**Ruff Code Quality Scan**
+
+```bash
+python -m ruff check killerph/ tests/ --config ruff.toml
+```
+
+**Bandit Static Application Security Testing**
+
+```bash
+python -m bandit -r killerph/ -c bandit.yaml
+```
+
+**Gitleaks Secret Scan**
+
+Install Gitleaks separately using the official release distribution.
+
+```bash
+gitleaks version
+gitleaks git . --config .gitleaks.toml --log-opts="--all" --redact --verbose
+```
+
+### Expected Baseline Results
+
+| Check | Expected Result |
+|---|---|
+| Python unit tests | 34 tests passed |
+| Ruff | All checks passed |
+| Bandit | No security findings |
+| Gitleaks | No leaks detected in scanned Git history |
+
+Results may vary depending on subsequent repository changes, tool versions and available Git references.
+
+## Repository Structure
+
+```text
+Secure-CICD-Pipeline/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── docs/
+├── killerph/
+├── samples/
+├── screenshots/
+├── tests/
+├── .gitignore
+├── .gitleaks.toml
+├── bandit.yaml
+├── LICENSE
+├── README.md
+├── requirements-dev.txt
+└── ruff.toml
+```
+
+| Component | Description |
+|---|---|
+| `.github/workflows/ci.yml` | Automated security-focused CI workflow |
+| `docs/` | Supporting technical documentation |
+| `killerph/` | Demonstration Python application |
+| `samples/` | Synthetic email samples for testing |
+| `screenshots/` | Technical implementation and validation evidence |
+| `tests/` | Automated Python unit and integration tests |
+| `.gitignore` | Local environment and sensitive file exclusion rules |
+| `.gitleaks.toml` | Secret scanning configuration |
+| `bandit.yaml` | Static security analysis configuration |
+| `ruff.toml` | Code quality rules and configuration |
+| `requirements-dev.txt` | Pinned direct development dependencies |
+| `LICENSE` | MIT License |
+
+## Technical Documentation
+
+Detailed technical documentation is available in the `docs/` directory.
+
+| Document | Description |
+|---|---|
+| [Pipeline Architecture](docs/architecture.md) | Workflow architecture, CI jobs, trust boundaries and integrity verification |
+| [Security Controls](docs/security-controls.md) | Implemented security controls, configurations and limitations |
+| [Security Validation Report](docs/validation-report.md) | Controlled failure simulations, recovery results and merge protection evidence |
+| [Pipeline Reproduction Guide](docs/reproduction-guide.md) | Local setup, cloud CI configuration and security validation instructions |
+
+Technical implementation and validation evidence is available in the [screenshots directory](screenshots/).
+
 
 ## Local Baseline Testing
 
@@ -95,7 +328,7 @@ python -m unittest discover -s tests -v
 - Synthetic sample emails use reserved example domains.
 - A preliminary keyword-based sensitive data review was performed.
 - The original software license is preserved.
-- Automated secret detection and static application security testing are planned for subsequent pipeline implementation.
+- Automated secret detection and static application security testing were subsequently implemented and validated through the CI pipeline.
 
 Passing functional tests does not guarantee that the application is free from security vulnerabilities.
 
